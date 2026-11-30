@@ -2274,7 +2274,12 @@ window.addEventListener('DOMContentLoaded', () => {
 
   requestAnimationFrame(renderAnimationLoop);
 });
-</script>
-</body>
-</html>
-
+</script><script>
+window.addEventListener('load', function() {
+  [1, 2, 3].forEach((n) => {
+    document.getElementById(`photo-slot-${n}`).innerHTML = `<img src="${state.photos[n]}" alt="Sabuu Memory ${n}" />`;
+    document.getElementById(`video-slot-${n}`).innerHTML = `<video id="sabuu-vid-${n}" src="${state.videos[n]}" playsinline preload="metadata" controls></video>`;
+    document.getElementById(`vid-ctrl-${n}`).style.display = 'flex';
+  });
+});
+</script> 
