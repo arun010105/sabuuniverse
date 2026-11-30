@@ -1,1 +1,2280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>A LITTLE UNIVERSE, JUST FOR YOU, SABUU. ❤️🌷</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400;1,600&family=Great+Vibes&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<style>
+  :root {
+    --pink: #ffd1e3;
+    --pink-deep: #ff8fb8;
+    --lavender: #e0c3fc;
+    --baby-blue: #bde0fe;
+    --pearl: #fff9fb;
+    --gold: #f6d365;
+    --gold-deep: #fda085;
+    --night-bg: #070614;
+    --glass: rgba(255, 249, 251, 0.12);
+    --glass-border: rgba(255, 225, 240, 0.35);
+    --font-script: 'Great Vibes', cursive;
+    --font-serif: 'Cormorant Garamond', Georgia, serif;
+    --font-display: 'Cinzel', serif;
+    --font-sans: 'Montserrat', sans-serif;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: var(--night-bg);
+    color: var(--pearl);
+    font-family: var(--font-sans);
+    user-select: none;
+  }
+
+  /* Loading Screen */
+  #loader {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background: radial-gradient(circle at center, #181030 0%, #05040d 100%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+    transition: opacity 1.1s ease, visibility 1.1s ease;
+  }
+  #loader.hidden {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+  .loader-heart {
+    font-size: 46px;
+    animation: pulseHeart 1.4s infinite ease-in-out;
+    filter: drop-shadow(0 0 18px rgba(255, 143, 184, 0.85));
+  }
+  .loader-text {
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: 1.25rem;
+    letter-spacing: 0.08em;
+    color: var(--pink);
+    text-align: center;
+    padding: 0 24px;
+  }
+
+  /* Global 3D Canvas & Particle Overlay */
+  #three-canvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+    pointer-events: auto;
+  }
+  #petal-canvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 3;
+    pointer-events: none;
+  }
+
+  /* Floating Top HUD */
+  #top-hud {
+    position: fixed;
+    top: 12px;
+    left: 12px;
+    right: 12px;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    pointer-events: none;
+  }
+  .hud-group {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    pointer-events: auto;
+  }
+  .hud-btn {
+    background: rgba(18, 13, 38, 0.65);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid var(--glass-border);
+    color: var(--pearl);
+    border-radius: 999px;
+    padding: 7px 12px;
+    font-size: 0.74rem;
+    font-weight: 500;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.35);
+    transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+  }
+  .hud-btn:active { transform: scale(0.95); }
+  .hud-btn:hover { border-color: var(--gold); }
+  .vol-slider {
+    width: 58px;
+    accent-color: var(--pink-deep);
+    cursor: pointer;
+  }
+
+  /* Chapter Drawer */
+  #chapter-drawer {
+    position: fixed;
+    top: 56px;
+    left: 12px;
+    z-index: 120;
+    width: min(310px, calc(100vw - 24px));
+    max-height: 72vh;
+    overflow-y: auto;
+    background: rgba(16, 11, 34, 0.92);
+    backdrop-filter: blur(16px);
+    border: 1px solid var(--glass-border);
+    border-radius: 20px;
+    padding: 12px;
+    display: none;
+    flex-direction: column;
+    gap: 6px;
+    box-shadow: 0 18px 45px rgba(0, 0, 0, 0.65);
+  }
+  #chapter-drawer.open { display: flex; }
+  .drawer-item {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid transparent;
+    border-radius: 12px;
+    padding: 9px 12px;
+    color: var(--pearl);
+    text-align: left;
+    font-size: 0.8rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .drawer-item.active {
+    background: linear-gradient(135deg, rgba(255, 143, 184, 0.25), rgba(224, 195, 252, 0.2));
+    border-color: var(--pink-deep);
+    color: var(--gold);
+    font-weight: 600;
+  }
+
+  /* Chapters Container */
+  #chapters-viewport {
+    position: fixed;
+    inset: 0;
+    z-index: 10;
+    pointer-events: none;
+  }
+
+  .chapter {
+    position: absolute;
+    inset: 0;
+    padding: 64px 18px 84px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(18px) scale(0.985);
+    transition: opacity 0.85s ease, transform 0.85s ease, visibility 0.85s ease;
+    pointer-events: none;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255, 180, 210, 0.4) transparent;
+  }
+  .chapter.active {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0) scale(1);
+    pointer-events: auto;
+  }
+  .chapter-center {
+    justify-content: center;
+    text-align: center;
+  }
+
+  /* Typography & Glass Cards */
+  .chapter-badge {
+    font-family: var(--font-display);
+    font-size: 0.7rem;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--gold);
+    background: rgba(246, 211, 101, 0.12);
+    border: 1px solid rgba(246, 211, 101, 0.35);
+    padding: 5px 14px;
+    border-radius: 999px;
+    margin-bottom: 12px;
+  }
+
+  .script-title {
+    font-family: var(--font-script);
+    font-size: clamp(2.5rem, 9vw, 4.2rem);
+    background: linear-gradient(135deg, #fff6d6 0%, #f6d365 45%, #ffd1e3 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 2px 16px rgba(246, 211, 101, 0.45));
+    line-height: 1.15;
+    margin-bottom: 10px;
+  }
+
+  .poetic-text {
+    font-family: var(--font-serif);
+    font-size: clamp(1.12rem, 4.2vw, 1.42rem);
+    line-height: 1.65;
+    color: var(--pearl);
+    text-shadow: 0 2px 12px rgba(0, 0, 0, 0.65);
+    max-width: 540px;
+  }
+
+  .glass-card {
+    width: 100%;
+    max-width: 480px;
+    background: linear-gradient(145deg, rgba(25, 18, 48, 0.68), rgba(45, 24, 58, 0.52));
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid var(--glass-border);
+    border-radius: 24px;
+    padding: 20px 18px;
+    box-shadow: 0 14px 40px rgba(0, 0, 0, 0.45), inset 0 0 24px rgba(255, 209, 227, 0.08);
+    margin-bottom: 16px;
+  }
+
+  /* Glowing Primary Buttons */
+  .magic-btn {
+    margin-top: 16px;
+    padding: 14px 28px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 235, 190, 0.7);
+    background: linear-gradient(135deg, rgba(255, 143, 184, 0.35), rgba(246, 211, 101, 0.28), rgba(224, 195, 252, 0.35));
+    backdrop-filter: blur(10px);
+    color: #fffaf0;
+    font-family: var(--font-display);
+    font-size: 0.88rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    cursor: pointer;
+    box-shadow: 0 0 25px rgba(255, 143, 184, 0.45), inset 0 0 14px rgba(255, 240, 200, 0.3);
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+    animation: softGlow 2.8s infinite alternate ease-in-out;
+  }
+  .magic-btn:hover {
+    transform: translateY(-2px) scale(1.03);
+    box-shadow: 0 0 36px rgba(246, 211, 101, 0.75);
+  }
+  .magic-btn:active { transform: scale(0.96); }
+
+  /* Bottom Navigation Bar */
+  #bottom-nav {
+    position: fixed;
+    bottom: 14px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: rgba(16, 11, 34, 0.72);
+    backdrop-filter: blur(14px);
+    border: 1px solid var(--glass-border);
+    padding: 8px 16px;
+    border-radius: 999px;
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.5);
+    transition: opacity 0.5s ease;
+  }
+  #bottom-nav.hidden-nav {
+    opacity: 0;
+    pointer-events: none;
+  }
+  .nav-arrow {
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 209, 227, 0.3);
+    color: var(--pearl);
+    border-radius: 999px;
+    padding: 6px 14px;
+    font-size: 0.78rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .nav-arrow:disabled { opacity: 0.35; cursor: not-allowed; }
+  .nav-arrow:not(:disabled):active { transform: scale(0.94); }
+  #nav-progress {
+    font-size: 0.75rem;
+    color: var(--pink);
+    letter-spacing: 0.08em;
+    min-width: 68px;
+    text-align: center;
+  }
+
+  /* Chapter 1 Sequential Reveal */
+  .sabuu-letters {
+    font-family: var(--font-script);
+    font-size: clamp(3.3rem, 13vw, 5.4rem);
+    letter-spacing: 0.16em;
+    background: linear-gradient(180deg, #fffbe6 0%, #f6d365 55%, #ff9ec4 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 0 24px rgba(246, 211, 101, 0.65));
+    opacity: 0;
+    transform: translateY(14px) scale(0.95);
+    transition: all 1.6s ease;
+  }
+  .sabuu-letters.revealed {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  .fade-seq {
+    opacity: 0;
+    transform: translateY(12px);
+    transition: all 1.3s ease;
+  }
+  .fade-seq.revealed {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* Chapter 2 Interactive Bouquet & Garden */
+  .bouquet-stage {
+    position: relative;
+    width: 190px;
+    height: 190px;
+    margin: 8px auto;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255, 182, 213, 0.28) 0%, rgba(224, 195, 252, 0.08) 65%, transparent 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    border: 1px dashed rgba(255, 209, 227, 0.5);
+    transition: transform 0.35s ease;
+  }
+  .bouquet-stage:active { transform: scale(0.94); }
+  .bouquet-emoji {
+    font-size: 78px;
+    filter: drop-shadow(0 0 22px rgba(255, 143, 184, 0.75));
+    animation: floatGentle 3.5s ease-in-out infinite;
+  }
+  .bloom-bar {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 10px;
+  }
+  .flower-chip {
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 209, 227, 0.4);
+    border-radius: 999px;
+    padding: 7px 13px;
+    font-size: 0.85rem;
+    color: var(--pearl);
+    cursor: pointer;
+    transition: transform 0.25s ease, background 0.25s ease;
+  }
+  .flower-chip.bloomed {
+    background: rgba(255, 143, 184, 0.32);
+    border-color: var(--gold);
+    transform: scale(1.08);
+  }
+
+  /* Chapter 3 Memories (Exact Photo Preservation) */
+  .memory-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+    width: 100%;
+    max-width: 440px;
+  }
+  .polaroid-frame {
+    background: linear-gradient(180deg, #fffdfd 0%, #fff0f6 100%);
+    padding: 14px 14px 22px;
+    border-radius: 12px;
+    box-shadow: 0 18px 42px rgba(0, 0, 0, 0.55), 0 0 25px rgba(255, 182, 213, 0.35);
+    color: #3a2335;
+    transform: rotate(-1.2deg);
+    transition: transform 0.35s ease;
+  }
+  .polaroid-frame:hover { transform: rotate(0deg) scale(1.015); }
+
+  .golden-frame {
+    background: linear-gradient(135deg, #2b1d12, #181028);
+    padding: 12px;
+    border-radius: 18px;
+    border: 3px solid #f6d365;
+    box-shadow: 0 0 32px rgba(246, 211, 101, 0.45), inset 0 0 18px rgba(246, 211, 101, 0.3);
+  }
+  .golden-frame img {
+    animation: subtleZoom 9s ease-in-out infinite alternate;
+  }
+
+  .glass-photo-frame {
+    background: linear-gradient(145deg, rgba(189, 224, 254, 0.2), rgba(224, 195, 252, 0.16));
+    backdrop-filter: blur(16px);
+    padding: 14px;
+    border-radius: 22px;
+    border: 1.5px solid rgba(189, 224, 254, 0.65);
+    box-shadow: 0 16px 40px rgba(10, 15, 45, 0.65), 0 0 26px rgba(224, 195, 252, 0.35);
+  }
+
+  .media-box {
+    position: relative;
+    width: 100%;
+    border-radius: 10px;
+    overflow: hidden;
+    background: rgba(15, 10, 30, 0.55);
+    min-height: 220px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+  .media-box img {
+    width: 100%;
+    height: auto;
+    max-height: 62vh;
+    object-fit: contain;
+    display: block;
+    border-radius: 8px;
+  }
+  .upload-placeholder {
+    padding: 28px 16px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    color: var(--pink);
+  }
+  .upload-placeholder span { font-size: 2rem; }
+  .upload-placeholder p { font-size: 0.82rem; opacity: 0.9; }
+
+  /* Chapter 4 Videos (Exact Video Preservation) */
+  .cinema-frame {
+    background: #120c18;
+    border: 2px solid #d4af37;
+    border-radius: 18px;
+    padding: 12px;
+    box-shadow: 0 18px 45px rgba(0, 0, 0, 0.7), 0 0 25px rgba(212, 175, 55, 0.3);
+  }
+  .reel-strip {
+    display: flex;
+    justify-content: space-between;
+    padding: 4px 6px;
+    color: #f6d365;
+    font-size: 0.75rem;
+    letter-spacing: 4px;
+    opacity: 0.8;
+  }
+  .video-glass-frame {
+    background: rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(14px);
+    border: 1.5px solid rgba(255, 209, 227, 0.55);
+    border-radius: 22px;
+    padding: 12px;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
+  }
+  .lotus-video-frame {
+    background: linear-gradient(145deg, rgba(255, 143, 184, 0.2), rgba(22, 16, 46, 0.75));
+    border: 1.5px solid rgba(255, 143, 184, 0.65);
+    border-radius: 22px;
+    padding: 12px;
+    box-shadow: 0 0 32px rgba(255, 143, 184, 0.35);
+  }
+  .video-container {
+    width: 100%;
+    border-radius: 12px;
+    overflow: hidden;
+    background: #080612;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .video-container video {
+    width: 100%;
+    height: auto;
+    max-height: 62vh;
+    object-fit: contain;
+    display: block;
+  }
+  .vid-controls {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 10px;
+    flex-wrap: wrap;
+  }
+  .vid-ctrl-btn {
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 225, 240, 0.35);
+    color: var(--pearl);
+    border-radius: 999px;
+    padding: 6px 13px;
+    font-size: 0.75rem;
+    cursor: pointer;
+  }
+
+  /* Chapter 5 Magic Jar of 50 Notes */
+  .jar-wrapper {
+    position: relative;
+    width: 190px;
+    height: 245px;
+    margin: 10px auto 16px;
+    cursor: pointer;
+    transition: transform 0.3s ease;
+  }
+  .jar-wrapper:active { transform: scale(0.95); }
+  .jar-lid {
+    width: 112px;
+    height: 24px;
+    margin: 0 auto;
+    background: linear-gradient(90deg, #d4af37, #fff1a8, #d4af37);
+    border-radius: 10px 10px 4px 4px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+  }
+  .jar-body {
+    width: 176px;
+    height: 215px;
+    margin: -2px auto 0;
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.25), rgba(255, 209, 227, 0.12) 50%, rgba(189, 224, 254, 0.22));
+    border: 2px solid rgba(255, 245, 250, 0.65);
+    border-radius: 28px 28px 42px 42px;
+    box-shadow: 0 0 38px rgba(255, 182, 213, 0.45), inset 0 0 24px rgba(255, 255, 255, 0.25);
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-wrap: wrap;
+    align-content: flex-end;
+    justify-content: center;
+    padding: 12px;
+    gap: 5px;
+  }
+  .mini-scroll {
+    width: 24px;
+    height: 11px;
+    border-radius: 6px;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.25);
+    transition: transform 0.3s ease;
+  }
+  .mini-scroll.pink { background: linear-gradient(90deg, #ff9ec4, #ffd1e3); }
+  .mini-scroll.white { background: linear-gradient(90deg, #fff9fb, #f3e5f5); }
+
+  .unfolded-note {
+    width: 100%;
+    max-width: 420px;
+    min-height: 130px;
+    background: linear-gradient(135deg, #fff9fb 0%, #ffe6f0 100%);
+    color: #3b1d36;
+    border-radius: 18px;
+    padding: 20px 22px;
+    border: 2px solid #f6d365;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5), 0 0 25px rgba(255, 182, 213, 0.55);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    animation: unfoldPaper 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  /* Chapter 6 Lotus Pond */
+  .lotus-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px;
+    width: 100%;
+    max-width: 460px;
+    margin-top: 10px;
+  }
+  .lotus-card {
+    background: radial-gradient(circle at top, rgba(255, 182, 213, 0.25), rgba(14, 22, 48, 0.72));
+    border: 1px solid rgba(255, 209, 227, 0.42);
+    border-radius: 22px;
+    padding: 18px 12px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.4s ease;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.4);
+  }
+  .lotus-card.opened {
+    background: linear-gradient(145deg, rgba(255, 143, 184, 0.3), rgba(224, 195, 252, 0.25));
+    border-color: var(--gold);
+    transform: translateY(-3px);
+  }
+  .lotus-icon {
+    font-size: 2.6rem;
+    display: block;
+    margin-bottom: 8px;
+    transition: transform 0.5s ease;
+  }
+  .lotus-card.opened .lotus-icon { transform: scale(1.22) rotate(8deg); }
+
+  /* Chapter 7 Make a Wish Star */
+  .wish-star-btn {
+    width: 130px;
+    height: 130px;
+    margin: 18px auto;
+    border-radius: 50%;
+    border: none;
+    background: radial-gradient(circle, #fffbe6 0%, #f6d365 35%, rgba(246, 211, 101, 0.15) 70%, transparent 100%);
+    font-size: 62px;
+    cursor: pointer;
+    box-shadow: 0 0 55px rgba(246, 211, 101, 0.85);
+    animation: pulseStar 2.2s infinite ease-in-out;
+    transition: transform 0.4s ease, box-shadow 0.4s ease;
+  }
+  .wish-star-btn.wished {
+    transform: scale(1.25);
+    box-shadow: 0 0 95px #fff6cc, 0 0 140px #ff8fb8;
+  }
+  #constellation-svg {
+    width: 100%;
+    max-width: 440px;
+    height: 145px;
+    margin-top: 8px;
+    display: none;
+  }
+  #constellation-svg.visible { display: block; }
+
+  /* Chapter 8 Pastel Teddy Room */
+  .teddy-room-card {
+    background: linear-gradient(160deg, rgba(255, 209, 227, 0.34), rgba(224, 195, 252, 0.28), rgba(45, 22, 54, 0.72));
+    border: 1.5px solid rgba(255, 209, 227, 0.65);
+    border-radius: 28px;
+    padding: 22px 18px;
+    width: 100%;
+    max-width: 450px;
+    box-shadow: 0 18px 45px rgba(0, 0, 0, 0.45);
+  }
+  .room-decor-row {
+    display: flex;
+    justify-content: space-around;
+    font-size: 1.75rem;
+    margin-bottom: 10px;
+  }
+  .teddy-interactive {
+    font-size: 92px;
+    cursor: pointer;
+    display: inline-block;
+    filter: drop-shadow(0 10px 22px rgba(255, 143, 184, 0.65));
+    animation: floatGentle 3s ease-in-out infinite;
+    transition: transform 0.3s ease;
+  }
+  .teddy-interactive:active { transform: scale(1.15); }
+  .heart-note-box {
+    margin-top: 14px;
+    background: linear-gradient(135deg, #fff5f9, #ffe0ec);
+    color: #4a1c38;
+    padding: 18px;
+    border-radius: 22px;
+    border: 2px solid #ff8fb8;
+    font-family: var(--font-serif);
+    font-size: 1.15rem;
+    line-height: 1.55;
+    display: none;
+    animation: unfoldPaper 0.5s ease;
+  }
+  .heart-note-box.open { display: block; }
+
+  /* Chapter 9 Secret Gift Room */
+  .gift-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px;
+    width: 100%;
+    max-width: 450px;
+  }
+  .gift-box {
+    background: linear-gradient(145deg, rgba(255, 143, 184, 0.25), rgba(224, 195, 252, 0.2));
+    border: 1.5px solid rgba(246, 211, 101, 0.55);
+    border-radius: 22px;
+    padding: 20px 12px;
+    text-align: center;
+    cursor: pointer;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+  }
+  .gift-box:hover { transform: translateY(-3px); box-shadow: 0 12px 28px rgba(255, 143, 184, 0.35); }
+  .gift-emoji { font-size: 2.8rem; display: block; margin-bottom: 6px; }
+
+  /* Chapter 10 Midnight Envelope & Letter */
+  .envelope-stage {
+    width: 100%;
+    max-width: 460px;
+    background: linear-gradient(145deg, #2c1810, #1a0f18);
+    border: 2px solid #d4af37;
+    border-radius: 22px;
+    padding: 26px 20px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75), 0 0 30px rgba(253, 160, 133, 0.25);
+    text-align: center;
+  }
+  .letter-paper {
+    display: none;
+    text-align: left;
+    background: linear-gradient(180deg, #fffdf7 0%, #fdf2e9 100%);
+    color: #2f1b14;
+    padding: 24px 20px;
+    border-radius: 14px;
+    border: 1px solid #e6c79c;
+    box-shadow: inset 0 0 30px rgba(212, 175, 55, 0.15);
+    font-family: var(--font-serif);
+    font-size: 1.15rem;
+    line-height: 1.72;
+    animation: unfoldPaper 0.8s ease;
+  }
+  .letter-paper.open { display: block; }
+  .letter-paper p { margin-bottom: 14px; }
+
+  /* Chapter 11 Future Dream Phrases */
+  .dream-phrases {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin: 14px 0;
+  }
+  .dream-line {
+    font-family: var(--font-script);
+    font-size: clamp(1.85rem, 6.5vw, 2.5rem);
+    color: #ffe6f2;
+    text-shadow: 0 0 18px rgba(255, 143, 184, 0.75);
+    opacity: 0;
+    transform: translateY(10px);
+    transition: all 0.9s ease;
+  }
+  .dream-line.shown {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* Chapter 12 Finale */
+  .sabuuuu-finale {
+    font-family: var(--font-display);
+    font-size: clamp(2rem, 8vw, 3.3rem);
+    letter-spacing: 0.28em;
+    color: var(--gold);
+    text-shadow: 0 0 28px rgba(246, 211, 101, 0.85);
+    margin: 18px 0;
+    animation: softGlow 2s infinite alternate;
+  }
+
+  /* Secret Final Scene: Hug & Kiss */
+  #secret-scene {
+    background: radial-gradient(circle at center, rgba(255, 194, 222, 0.36) 0%, rgba(42, 18, 48, 0.88) 100%);
+  }
+  .hug-teddy {
+    font-size: 105px;
+    display: inline-block;
+    transition: transform 0.7s cubic-bezier(0.34, 1.56, 0.64, 1);
+    filter: drop-shadow(0 12px 28px rgba(255, 143, 184, 0.75));
+  }
+  .hug-teddy.hugging {
+    transform: scale(1.48) translateY(-6px);
+  }
+  .kiss-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 250;
+    pointer-events: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    transition: opacity 0.5s ease;
+  }
+  .kiss-overlay.active {
+    opacity: 1;
+  }
+  .kiss-heart-pulse {
+    font-size: 130px;
+    animation: kissFloat 2.4s ease-out forwards;
+    filter: drop-shadow(0 0 35px rgba(255, 105, 165, 0.95));
+  }
+
+  /* Fullscreen Lightbox & Gift Modal */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 300;
+    background: rgba(6, 4, 16, 0.9);
+    backdrop-filter: blur(14px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-content {
+    width: 100%;
+    max-width: 520px;
+    max-height: 88vh;
+    overflow-y: auto;
+    background: linear-gradient(155deg, #1f1438, #120b24);
+    border: 1.5px solid var(--gold);
+    border-radius: 24px;
+    padding: 22px 18px;
+    text-align: center;
+    position: relative;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.85);
+  }
+  .modal-close {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    color: #fff;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 1rem;
+  }
+
+  /* Media Uploader Grid */
+  .upload-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+    margin-top: 12px;
+    text-align: left;
+  }
+  .upload-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: rgba(255, 255, 255, 0.06);
+    padding: 10px 12px;
+    border-radius: 14px;
+    border: 1px solid rgba(255, 209, 227, 0.25);
+    font-size: 0.82rem;
+  }
+  .upload-row label {
+    background: linear-gradient(135deg, #ff8fb8, #e0c3fc);
+    color: #1c0d24;
+    font-weight: 600;
+    padding: 6px 12px;
+    border-radius: 999px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .upload-row input { display: none; }
+
+  /* Keyframes */
+  @keyframes pulseHeart {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.22); }
+  }
+  @keyframes softGlow {
+    from { filter: drop-shadow(0 0 10px rgba(255, 143, 184, 0.45)); }
+    to { filter: drop-shadow(0 0 24px rgba(246, 211, 101, 0.85)); }
+  }
+  @keyframes floatGentle {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-9px); }
+  }
+  @keyframes subtleZoom {
+    0% { transform: scale(1); }
+    100% { transform: scale(1.06); }
+  }
+  @keyframes unfoldPaper {
+    0% { opacity: 0; transform: scaleY(0.7) translateY(12px); }
+    100% { opacity: 1; transform: scaleY(1) translateY(0); }
+  }
+  @keyframes pulseStar {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.12); }
+  }
+  @keyframes kissFloat {
+    0% { transform: scale(0.3); opacity: 0; }
+    35% { transform: scale(1.25); opacity: 1; }
+    75% { transform: scale(1.05); opacity: 1; }
+    100% { transform: scale(1.5); opacity: 0; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Loading Screen -->
+<div id="loader">
+  <div class="loader-heart">🌷✨</div>
+  <div class="loader-text">Gathering stars, petals &amp; midnight wishes for Sabuu...</div>
+</div>
+
+<!-- 3D Sky & Garden Canvas + Floating Petals Canvas -->
+<canvas id="three-canvas"></canvas>
+<canvas id="petal-canvas"></canvas>
+
+<!-- Kiss Effect Overlay -->
+<div id="kiss-overlay" class="kiss-overlay">
+  <div class="kiss-heart-pulse">💋💖✨</div>
+</div>
+
+<!-- Persistent Top Controls -->
+<div id="top-hud">
+  <div class="hud-group">
+    <button class="hud-btn" id="drawer-toggle" title="Jump to any chapter">🌙 <span id="hud-chapter-label">Ch 1 • Midnight</span> ▾</button>
+    <button class="hud-btn" id="media-modal-btn" title="Attach Sabuu's 3 Photos & 3 Videos">📸 Sabuu's Media</button>
+  </div>
+  <div class="hud-group">
+    <button class="hud-btn" id="pause-btn" title="Pause or resume animations">⏸</button>
+    <button class="hud-btn" id="music-toggle" title="Play or pause piano music">🎵 Off</button>
+    <input type="range" id="vol-control" class="vol-slider" min="0" max="1" step="0.05" value="0.55" title="Music Volume" />
+  </div>
+</div>
+
+<!-- Chapter Navigation Drawer -->
+<div id="chapter-drawer"></div>
+
+<!-- Main 12 Chapters + Final Secret Scene -->
+<main id="chapters-viewport">
+
+  <!-- CHAPTER 1: A MIDNIGHT WORLD -->
+  <section class="chapter chapter-center active" data-chapter="0" data-title="Ch 1 • Midnight World">
+    <div class="chapter-badge">Chapter I • A Midnight World</div>
+    <h1 id="ch1-name" class="sabuu-letters">S A B U U</h1>
+    <p id="ch1-line1" class="poetic-text fade-seq" style="margin-top:8px; color: var(--pink);">
+      "Heyyy, my favourite human..."
+    </p>
+    <p id="ch1-line2" class="poetic-text fade-seq" style="margin-top:12px;">
+      "I couldn't bring you the moon tonight, so I made you a little universe instead."
+    </p>
+    <button id="open-world-btn" class="magic-btn fade-seq" style="margin-top:26px;">
+      OPEN YOUR LITTLE WORLD ♡
+    </button>
+  </section>
+
+  <!-- CHAPTER 2: THE GARDEN OF A THOUSAND FLOWERS -->
+  <section class="chapter" data-chapter="1" data-title="Ch 2 • Garden of Flowers">
+    <div class="chapter-badge">Chapter II • Garden of a Thousand Flowers</div>
+    <h2 class="script-title">A Moonlit Fantasy Garden</h2>
+    <div class="glass-card" style="text-align:center;">
+      <p class="poetic-text" style="font-style:italic;">
+        "If I could collect every beautiful flower in this world, I'd still want to give you something more beautiful."
+      </p>
+      <p style="font-size:0.78rem; color:var(--pink); margin-top:10px;">
+        Tap any flower below to make it bloom in the breeze, or touch the bouquet ✨
+      </p>
+      <div class="bloom-bar" id="garden-flowers">
+        <button class="flower-chip" data-flower="Pink Lotus">🪷 Pink Lotus</button>
+        <button class="flower-chip" data-flower="White Lotus">🤍 White Lotus</button>
+        <button class="flower-chip" data-flower="Velvet Rose">🌹 Velvet Rose</button>
+        <button class="flower-chip" data-flower="White Lily">⚜️ White Lily</button>
+        <button class="flower-chip" data-flower="Lavender">💜 Lavender</button>
+        <button class="flower-chip" data-flower="Cherry Blossom">🌸 Sakura</button>
+      </div>
+    </div>
+
+    <div class="glass-card" style="text-align:center;">
+      <div class="bouquet-stage" id="interactive-bouquet" title="Tap the bouquet">
+        <div class="bouquet-emoji">💐</div>
+      </div>
+      <div id="bouquet-reveal" class="poetic-text" style="color:var(--gold); min-height:28px; margin-top:6px;">
+        Tap the glowing bouquet ♡
+      </div>
+    </div>
+  </section>
+
+  <!-- CHAPTER 3: HER BEAUTIFUL LITTLE MEMORIES -->
+  <section class="chapter" data-chapter="2" data-title="Ch 3 • Little Memories">
+    <div class="chapter-badge">Chapter III • Her Beautiful Little Memories</div>
+    <h2 class="script-title">Moments Frozen in Starlight</h2>
+    <p style="font-size:0.8rem; color:var(--pink); margin-bottom:14px; text-align:center;">
+      Tap any frame to add or view Sabuu's exact photograph in full-screen ♡
+    </p>
+
+    <div class="memory-stack">
+      <!-- PHOTO 1 -->
+      <div class="polaroid-frame">
+        <div style="font-size:0.72rem; letter-spacing:0.14em; color:#9c4668; font-weight:600; margin-bottom:8px;">
+          PHOTO 1 — A LITTLE PIECE OF HAPPINESS
+        </div>
+        <div class="media-box" id="photo-slot-1" onclick="handlePhotoSlotClick(1)">
+          <div class="upload-placeholder">
+            <span>📸</span>
+            <p>Tap to place Sabuu's 1st Photograph</p>
+          </div>
+        </div>
+        <p style="font-family:var(--font-serif); font-style:italic; font-size:1.12rem; margin-top:12px; text-align:center;">
+          "If happiness had a picture, I think it'd look a little like this."
+        </p>
+      </div>
+
+      <!-- PHOTO 2 -->
+      <div class="golden-frame">
+        <div style="font-size:0.72rem; letter-spacing:0.14em; color:var(--gold); font-weight:600; margin-bottom:8px; text-align:center;">
+          PHOTO 2 — MY FAVOURITE VIEW 🦋
+        </div>
+        <div class="media-box" id="photo-slot-2" onclick="handlePhotoSlotClick(2)">
+          <div class="upload-placeholder">
+            <span>🦋</span>
+            <p>Tap to place Sabuu's 2nd Photograph</p>
+          </div>
+        </div>
+        <p class="poetic-text" style="font-style:italic; font-size:1.08rem; margin-top:12px; text-align:center;">
+          "Some views never get old, and some smiles never stop being special."
+        </p>
+      </div>
+
+      <!-- PHOTO 3 -->
+      <div class="glass-photo-frame">
+        <div style="font-size:0.72rem; letter-spacing:0.14em; color:var(--baby-blue); font-weight:600; margin-bottom:8px; text-align:center;">
+          PHOTO 3 — A MEMORY TO KEEP 💜
+        </div>
+        <div class="media-box" id="photo-slot-3" onclick="handlePhotoSlotClick(3)">
+          <div class="upload-placeholder">
+            <span>🌌</span>
+            <p>Tap to place Sabuu's 3rd Photograph</p>
+          </div>
+        </div>
+        <p class="poetic-text" style="font-style:italic; font-size:1.08rem; margin-top:12px; text-align:center;">
+          "One little picture, a thousand little thoughts."
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- CHAPTER 4: THREE LITTLE MOVIES OF HER -->
+  <section class="chapter" data-chapter="3" data-title="Ch 4 • Three Little Movies">
+    <div class="chapter-badge">Chapter IV • Three Little Movies of Her</div>
+    <h2 class="script-title">Tonight's Midnight Cinema</h2>
+
+    <div class="memory-stack">
+      <!-- VIDEO 1 -->
+      <div class="cinema-frame">
+        <div class="reel-strip"><span>🎞️ • • • • • • • 🎞️</span><span>REEL 01</span></div>
+        <div style="font-size:0.74rem; letter-spacing:0.14em; color:var(--gold); margin:6px 0; text-align:center;">
+          VIDEO 1 — HER LITTLE MOVIE
+        </div>
+        <div class="video-container" id="video-slot-1" onclick="handleVideoSlotClick(1)">
+          <div class="upload-placeholder">
+            <span>🎬</span>
+            <p>Tap to load Sabuu's 1st Original Video</p>
+          </div>
+        </div>
+        <div class="vid-controls" id="vid-ctrl-1" style="display:none;">
+          <button class="vid-ctrl-btn" onclick="togglePlayVid(1)">⏯ Play/Pause</button>
+          <button class="vid-ctrl-btn" onclick="toggleMuteVid(1)">🔊 Mute/Unmute</button>
+          <button class="vid-ctrl-btn" onclick="fullscreenVid(1)">⛶ Fullscreen</button>
+        </div>
+        <p class="poetic-text" style="font-style:italic; font-size:1.06rem; margin-top:10px; text-align:center;">
+          "Tonight's favourite movie has only one star. You."
+        </p>
+      </div>
+
+      <!-- VIDEO 2 -->
+      <div class="video-glass-frame">
+        <div style="font-size:0.74rem; letter-spacing:0.14em; color:var(--pink); margin-bottom:8px; text-align:center;">
+          VIDEO 2 — A MOMENT WORTH REPLAYING ✨
+        </div>
+        <div class="video-container" id="video-slot-2" onclick="handleVideoSlotClick(2)">
+          <div class="upload-placeholder">
+            <span>🌸</span>
+            <p>Tap to load Sabuu's 2nd Original Video</p>
+          </div>
+        </div>
+        <div class="vid-controls" id="vid-ctrl-2" style="display:none;">
+          <button class="vid-ctrl-btn" onclick="togglePlayVid(2)">⏯ Play/Pause</button>
+          <button class="vid-ctrl-btn" onclick="toggleMuteVid(2)">🔊 Mute/Unmute</button>
+          <button class="vid-ctrl-btn" onclick="fullscreenVid(2)">⛶ Fullscreen</button>
+        </div>
+        <p class="poetic-text" style="font-style:italic; font-size:1.06rem; margin-top:10px; text-align:center;">
+          "If I could replay one little moment, I'd probably choose this."
+        </p>
+      </div>
+
+      <!-- VIDEO 3 -->
+      <div class="lotus-video-frame">
+        <div style="font-size:0.74rem; letter-spacing:0.14em; color:var(--lavender); margin-bottom:8px; text-align:center;">
+          VIDEO 3 — JUST HER 🪷
+        </div>
+        <div class="video-container" id="video-slot-3" onclick="handleVideoSlotClick(3)">
+          <div class="upload-placeholder">
+            <span>🪷</span>
+            <p>Tap to load Sabuu's 3rd Original Video</p>
+          </div>
+        </div>
+        <div class="vid-controls" id="vid-ctrl-3" style="display:none;">
+          <button class="vid-ctrl-btn" onclick="togglePlayVid(3)">⏯ Play/Pause</button>
+          <button class="vid-ctrl-btn" onclick="toggleMuteVid(3)">🔊 Mute/Unmute</button>
+          <button class="vid-ctrl-btn" onclick="fullscreenVid(3)">⛶ Fullscreen</button>
+        </div>
+        <p class="poetic-text" style="font-style:italic; font-size:1.06rem; margin-top:10px; text-align:center;">
+          "Some little moments become someone's favourite memories."
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- CHAPTER 5: THE MAGIC JAR OF 50 LITTLE NOTES -->
+  <section class="chapter chapter-center" data-chapter="4" data-title="Ch 5 • Jar of 50 Notes">
+    <div class="chapter-badge">Chapter V • The Magic Jar of 50 Little Notes</div>
+    <h2 class="script-title">50 Wishes Folded in Glass</h2>
+    <p style="font-size:0.82rem; color:var(--pink); margin-bottom:6px;">
+      Tap the glowing jar to pull out a folded note (<span id="notes-opened-count">0</span>/50 opened) 💌
+    </p>
+
+    <div class="jar-wrapper" id="magic-jar" title="Tap to open a note">
+      <div class="jar-lid"></div>
+      <div class="jar-body" id="jar-scrolls"></div>
+    </div>
+
+    <div id="note-display-area" style="width:100%; display:flex; justify-content:center;">
+      <div class="unfolded-note">
+        <div style="font-size:0.72rem; letter-spacing:0.15em; color:#b85d82; font-weight:600;">
+          TAP THE JAR ABOVE ✨
+        </div>
+        <p style="font-family:var(--font-serif); font-size:1.2rem; font-style:italic; text-align:center;">
+          "Fifty tiny reminders of how special you are, waiting inside."
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- CHAPTER 6: THE LOTUS POND OF WISHES -->
+  <section class="chapter" data-chapter="5" data-title="Ch 6 • Lotus Pond of Wishes">
+    <div class="chapter-badge">Chapter VI • The Lotus Pond of Wishes</div>
+    <h2 class="script-title">Moonlit Reflections &amp; Lotuses</h2>
+    <p style="font-size:0.82rem; color:var(--pink); text-align:center; margin-bottom:8px;">
+      Tap each glowing lotus flower floating on the water to reveal its wish 🕯️🪷
+    </p>
+    <div class="lotus-grid" id="lotus-pond-grid"></div>
+  </section>
+
+  <!-- CHAPTER 7: MAKE A WISH, SABUU -->
+  <section class="chapter chapter-center" data-chapter="6" data-title="Ch 7 • Make a Wish">
+    <div class="chapter-badge">Chapter VII • Make a Wish, Sabuu</div>
+    <h2 class="script-title">A Star Just For You</h2>
+    <p class="poetic-text">
+      "Close your eyes for a second, make a little wish and tap your star."
+    </p>
+    <button class="wish-star-btn" id="sabuu-wish-star" title="Tap your star">⭐</button>
+
+    <!-- SABUU Constellation SVG -->
+    <svg id="constellation-svg" viewBox="0 0 460 130">
+      <g stroke="rgba(246,211,101,0.65)" stroke-width="1.6" fill="none">
+        <!-- S -->
+        <polyline points="55,28 25,28 25,62 55,62 55,102 22,102" />
+        <!-- A -->
+        <polyline points="85,102 105,28 125,102" />
+        <line x1="91" y1="74" x2="119" y2="74" />
+        <!-- B -->
+        <polyline points="155,28 155,102 188,102 194,82 185,64 155,64 185,64 192,44 184,28 155,28" />
+        <!-- U -->
+        <polyline points="225,28 225,92 242,104 260,92 260,28" />
+        <!-- U -->
+        <polyline points="295,28 295,92 312,104 330,92 330,28" />
+        <!-- Heart Star -->
+        <polyline points="385,54 372,40 360,54 385,88 410,54 398,40 385,54" />
+      </g>
+      <g fill="#fffbe6">
+        <circle cx="55" cy="28" r="3.5"/><circle cx="25" cy="28" r="3.5"/><circle cx="25" cy="62" r="3.5"/>
+        <circle cx="55" cy="62" r="3.5"/><circle cx="55" cy="102" r="3.5"/><circle cx="22" cy="102" r="3.5"/>
+        <circle cx="85" cy="102" r="3.5"/><circle cx="105" cy="28" r="4"/><circle cx="125" cy="102" r="3.5"/>
+        <circle cx="155" cy="28" r="3.5"/><circle cx="155" cy="102" r="3.5"/><circle cx="194" cy="82" r="3.5"/>
+        <circle cx="185" cy="64" r="3.5"/><circle cx="192" cy="44" r="3.5"/><circle cx="225" cy="28" r="3.5"/>
+        <circle cx="242" cy="104" r="4"/><circle cx="260" cy="28" r="3.5"/><circle cx="295" cy="28" r="3.5"/>
+        <circle cx="312" cy="104" r="4"/><circle cx="330" cy="28" r="3.5"/><circle cx="385" cy="88" r="4.5"/>
+      </g>
+    </svg>
+
+    <p id="wish-after-msg" class="poetic-text" style="display:none; color:var(--gold); margin-top:10px;">
+      "I hope the universe brings you all the beautiful things your heart wishes for."
+    </p>
+  </section>
+
+  <!-- CHAPTER 8: THE TEDDY BEAR SURPRISE -->
+  <section class="chapter chapter-center" data-chapter="7" data-title="Ch 8 • Teddy Surprise">
+    <div class="chapter-badge">Chapter VIII • The Teddy Bear Surprise</div>
+    <h2 class="script-title">A Cozy Pastel Corner</h2>
+    <div class="teddy-room-card">
+      <div class="room-decor-row">
+        <span>🎈</span><span>✨</span><span>🌙</span><span>🎁</span><span>🌷</span>
+      </div>
+      <p style="font-size:0.8rem; color:#ffe6f2; margin-bottom:8px;">
+        Tap the teddy bear holding a heart ♡
+      </p>
+      <div class="teddy-interactive" id="room-teddy-btn" title="Tap the teddy bear">🧸❤️</div>
+      <div style="font-size:1.3rem; margin-top:6px;">🛏️🌸🌸🌸</div>
+
+      <div class="heart-note-box" id="teddy-heart-note">
+        💖 "If I could send you a little something tonight, it'd be this tiny teddy to keep you company until we can make more memories."
+      </div>
+    </div>
+  </section>
+
+  <!-- CHAPTER 9: THE SECRET GIFT ROOM -->
+  <section class="chapter" data-chapter="8" data-title="Ch 9 • Secret Gift Room">
+    <div class="chapter-badge">Chapter IX • The Secret Gift Room</div>
+    <h2 class="script-title">Four Little Surprises For You</h2>
+    <p style="font-size:0.82rem; color:var(--pink); text-align:center; margin-bottom:14px;">
+      Tap each wrapped present to unwrap its surprise 🎀
+    </p>
+    <div class="gift-grid">
+      <div class="gift-box" onclick="openGift(1)">
+        <span class="gift-emoji">🎁</span>
+        <div style="font-weight:600; color:var(--gold); font-size:0.88rem;">GIFT 1</div>
+        <div style="font-size:0.76rem; opacity:0.85; margin-top:4px;">Pink Lotus Bouquet</div>
+      </div>
+      <div class="gift-box" onclick="openGift(2)">
+        <span class="gift-emoji">🎀</span>
+        <div style="font-weight:600; color:var(--gold); font-size:0.88rem;">GIFT 2</div>
+        <div style="font-size:0.76rem; opacity:0.85; margin-top:4px;">Bottle of Glowing Stars</div>
+      </div>
+      <div class="gift-box" onclick="openGift(3)">
+        <span class="gift-emoji">💝</span>
+        <div style="font-weight:600; color:var(--gold); font-size:0.88rem;">GIFT 3</div>
+        <div style="font-size:0.76rem; opacity:0.85; margin-top:4px;">Little Scrapbook</div>
+      </div>
+      <div class="gift-box" onclick="openGift(4)">
+        <span class="gift-emoji">💌</span>
+        <div style="font-weight:600; color:var(--gold); font-size:0.88rem;">GIFT 4</div>
+        <div style="font-size:0.76rem; opacity:0.85; margin-top:4px;">Secret Envelope</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CHAPTER 10: THE MIDNIGHT LETTER -->
+  <section class="chapter" data-chapter="9" data-title="Ch 10 • Midnight Letter">
+    <div class="chapter-badge">Chapter X • The Midnight Letter</div>
+    <h2 class="script-title">Written by Candlelight</h2>
+    <div class="envelope-stage">
+      <div style="font-size:1.5rem; margin-bottom:8px;">🕯️🌹💜✉️💜🌹🕯️</div>
+      <div style="font-family:var(--font-script); font-size:2.1rem; color:var(--gold); margin-bottom:10px;">
+        To my dearest Sabuu
+      </div>
+      <button class="magic-btn" id="open-letter-btn" style="margin-top:4px; margin-bottom:14px;">
+        OPEN MY LETTER
+      </button>
+
+      <div class="letter-paper" id="midnight-letter-paper">
+        <p><strong>My dearest Sabuu,</strong></p>
+        <p>Oiii, guess what?</p>
+        <p>It's one of those nights again. It's late, everything is quiet, and somehow I'm missing you a little extra tonight.</p>
+        <p>I don't really know how to explain it, but sometimes I wish I could pause everything, sit beside you and tell you all the little things that I don't always know how to put into words.</p>
+        <p>I wish I could bring you your favourite flowers, show you the prettiest sunsets, collect little stars for you and make you smile whenever you need it.</p>
+        <p>Since I can't do all of that right now, I thought I'd create this little world for you.</p>
+        <p>Every flower, every little star, every message and every tiny detail here has one purpose: to remind you how special you are.</p>
+        <p>I hope you always find reasons to smile. I hope your dreams come true, your days become beautiful and your heart always feels appreciated.</p>
+        <p>And someday, I hope we get to turn all these little wishes into real memories.</p>
+        <p>Until then, here's a tiny piece of my thoughts, wrapped in flowers, stars and a little bit of magic.</p>
+        <p>Take care of yourself, princess.</p>
+        <p>And please remember...</p>
+        <p>Someone is thinking about you a little extra tonight.</p>
+        <p style="font-weight:600; color:#9c2b56; margin-bottom:0;">Sweet dreams, Sabuu. ❤️</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- CHAPTER 11: A LITTLE FUTURE DREAM -->
+  <section class="chapter chapter-center" data-chapter="10" data-title="Ch 11 • Future Dream">
+    <div class="chapter-badge">Chapter XI • A Little Future Dream</div>
+    <h2 class="script-title">Cherry Blossoms &amp; Sunsets</h2>
+    <div class="glass-card" style="text-align:center;">
+      <div style="font-size:1.5rem; margin-bottom:8px;">🌸🏔️🌅🌊🌸</div>
+      <div class="dream-phrases" id="dream-phrases-list">
+        <div class="dream-line">"More conversations."</div>
+        <div class="dream-line">"More laughter."</div>
+        <div class="dream-line">"More little surprises."</div>
+        <div class="dream-line">"More beautiful memories."</div>
+        <div class="dream-line">"More sunsets to admire."</div>
+        <div class="dream-line">"More reasons to smile."</div>
+      </div>
+      <p class="poetic-text" style="margin-top:14px; color:var(--gold);">
+        "I don't know what every tomorrow holds, but I hope it brings us many beautiful memories."
+      </p>
+    </div>
+  </section>
+
+  <!-- CHAPTER 12: THE FINAL SURPRISE: A UNIVERSE OF HER OWN -->
+  <section class="chapter" data-chapter="11" data-title="Ch 12 • Her Universe">
+    <div class="chapter-badge">Chapter XII • A Universe of Her Own</div>
+    <h2 class="script-title">Everything For Sabuu</h2>
+
+    <!-- Mini Recap Strip of Photos & Videos -->
+    <div class="glass-card" style="text-align:center;">
+      <div style="font-size:0.75rem; letter-spacing:0.14em; color:var(--gold); margin-bottom:10px;">
+        HER MEMORIES &amp; MOMENTS IN THE STARS ✨
+      </div>
+      <div style="display:flex; justify-content:center; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
+        <button class="vid-ctrl-btn" onclick="goToChapter(2)">📸 View 3 Photos</button>
+        <button class="vid-ctrl-btn" onclick="goToChapter(3)">🎬 Replay 3 Videos</button>
+        <button class="vid-ctrl-btn" onclick="goToChapter(4)">💌 Open More Notes</button>
+      </div>
+
+      <div class="poetic-text" style="text-align:left; font-size:1.12rem; line-height:1.7;">
+        <p style="margin-bottom:10px;"><strong>Sabuuuu...</strong></p>
+        <p style="margin-bottom:10px;">If I could, I'd send you a thousand flowers tonight.</p>
+        <p style="margin-bottom:10px;">I'd collect the prettiest stars and put them right outside your window.</p>
+        <p style="margin-bottom:10px;">I'd bring you every beautiful thing this world has to offer.</p>
+        <p style="margin-bottom:10px;">But for now, I made you this little universe.</p>
+        <p style="margin-bottom:10px;">A place filled with flowers, memories, wishes and tiny reminders of how special you are.</p>
+        <p style="margin-bottom:10px;">I hope this makes you smile.</p>
+        <p style="margin-bottom:10px;">I hope you feel appreciated.</p>
+        <p style="margin-bottom:10px;">And I hope you never forget that you deserve all the beautiful things in this world.</p>
+        <p style="margin-bottom:10px;">I miss you a little extra tonight.</p>
+        <p style="color:var(--gold); font-weight:600; text-align:center; margin-top:14px;">
+          GOODNIGHT, MY FAVOURITE HUMAN. ❤️
+        </p>
+      </div>
+
+      <div class="sabuuuu-finale">S A B U U U U</div>
+
+      <div style="display:flex; flex-direction:column; gap:10px; align-items:center;">
+        <button class="magic-btn" onclick="goToChapter(12)">
+          WAITTT... ONE LAST THING 🥺❤️
+        </button>
+        <button class="vid-ctrl-btn" onclick="replayUniverse()">
+          REPLAY MY LITTLE UNIVERSE ♡
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- FINAL SECRET SCENE: A HUG & A LITTLE GOODNIGHT KISS -->
+  <section class="chapter chapter-center" id="secret-scene" data-chapter="12" data-title="Secret • Hug & Goodnight Kiss">
+    <div class="chapter-badge">Final Secret Scene ❤️🌷</div>
+    <div class="hug-teddy" id="final-hug-teddy">🧸❤️</div>
+    <h2 class="script-title" style="margin-top:8px;">
+      "Waittt Sabuuuu... one last thinggg. 🥺❤️"
+    </h2>
+
+    <div style="display:flex; gap:12px; flex-wrap:wrap; justify-content:center; margin-top:8px;">
+      <button class="magic-btn" id="btn-warm-hug" style="margin-top:4px;">
+        A BIG WARM HUG 🤗
+      </button>
+      <button class="magic-btn" id="btn-goodnight-kiss" style="margin-top:4px;">
+        A LITTLE GOODNIGHT KISS 💋
+      </button>
+    </div>
+
+    <div id="hug-message-box" class="glass-card" style="display:none; margin-top:16px; border-color:var(--pink-deep);">
+      <p class="poetic-text" style="color:#ffe6f2;">
+        "Imagine the warmest, longest hug everrr. I'm sending you all the comfort, warmth and happiness I can. 🤗❤️"
+      </p>
+    </div>
+
+    <div id="kiss-message-box" class="glass-card" style="display:none; margin-top:12px; border-color:var(--gold);">
+      <p class="poetic-text" style="color:#fff4d2;">
+        "Anddd one tiny goodnight kiss for my favourite human. Muaaahhh! 💋❤️"
+      </p>
+    </div>
+
+    <!-- THE VERY LAST SCREEN -->
+    <div id="very-last-screen" class="glass-card" style="display:none; margin-top:16px; background:linear-gradient(155deg, rgba(255,143,184,0.28), rgba(246,211,101,0.2)); border:2px solid var(--gold);">
+      <div style="font-size:2.4rem; margin-bottom:8px; animation:pulseHeart 1.3s infinite;">💖✨💖</div>
+      <div style="font-family:var(--font-script); font-size:clamp(1.85rem, 6.5vw, 2.5rem); color:var(--gold); line-height:1.45;">
+        One virtual hug.<br>
+        One little kiss.<br>
+        A million warm thoughts.<br><br>
+        Goodnighttt Sabuuuu.<br><br>
+        Wish I could send these for real tonight.<br><br>
+        Muaaahhh! ❤️🌷
+      </div>
+      <div style="margin-top:18px; font-size:0.76rem; letter-spacing:0.2em; color:var(--pink); font-weight:600;">
+        ❤️ MADE WITH LOTS OF LOVE, JUST FOR YOU.
+      </div>
+      <button class="vid-ctrl-btn" style="margin-top:14px;" onclick="replayUniverse()">
+        REPLAY MY LITTLE UNIVERSE ♡
+      </button>
+    </div>
+  </section>
+
+</main>
+
+<!-- Bottom Chapter Navigation -->
+<nav id="bottom-nav">
+  <button class="nav-arrow" id="prev-ch-btn">← Prev</button>
+  <span id="nav-progress">1 / 13</span>
+  <button class="nav-arrow" id="next-ch-btn">Next →</button>
+</nav>
+
+<!-- Universal Lightbox / Gift / Media Upload Modal -->
+<div class="modal-backdrop" id="universal-modal">
+  <div class="modal-content" id="modal-body">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div id="modal-inner"></div>
+  </div>
+</div>
+
+<!-- Hidden File Inputs for Sabuu's 3 Exact Photos and 3 Exact Videos -->
+<input type="file" id="input-photo-1" accept="image/*" style="display:none" onchange="loadUserPhoto(1, this)">
+<input type="file" id="input-photo-2" accept="image/*" style="display:none" onchange="loadUserPhoto(2, this)">
+<input type="file" id="input-photo-3" accept="image/*" style="display:none" onchange="loadUserPhoto(3, this)">
+<input type="file" id="input-video-1" accept="video/*" style="display:none" onchange="loadUserVideo(1, this)">
+<input type="file" id="input-video-2" accept="video/*" style="display:none" onchange="loadUserVideo(2, this)">
+<input type="file" id="input-video-3" accept="video/*" style="display:none" onchange="loadUserVideo(3, this)">
+
+<script>
+/* ==========================================================================
+   1. STATE & MEDIA STORAGE (Exact Preservation of Sabuu's 3 Photos & 3 Videos)
+   ========================================================================== */
+const state = {
+  currentChapter: 0,
+  totalChapters: 13,
+  paused: false,
+  musicPlaying: false,
+  volume: 0.55,
+  gardenMode: false,
+  photos: { 1: null, 2: null, 3: null },
+  videos: { 1: null, 2: null, 3: null },
+  openedNotes: new Set(),
+  hugClicked: false,
+  kissClicked: false
+};
+
+/* 50 Unique Notes for Chapter 5 */
+const FIFTY_NOTES = [
+  "You deserve the prettiest sunsets.",
+  "I hope today gives you a thousand reasons to smile.",
+  "You're someone's favourite thought tonight.",
+  "Never underestimate how special you are.",
+  "I wish you could see yourself through the eyes of someone who appreciates you.",
+  "Sending you a pocket full of happiness.",
+  "You make ordinary moments feel special.",
+  "I hope your dreams are extra beautiful tonight.",
+  "Here's a little reminder that you're appreciated.",
+  "Some people are simply precious.",
+  "May your days always have a little magic.",
+  "You deserve gentle days and happy surprises.",
+  "Keep being wonderfully you.",
+  "Here's an invisible bouquet of flowers.",
+  "The world is a little brighter with your smile.",
+  "I hope you never run out of reasons to laugh.",
+  "A little happiness delivery, just for you.",
+  "You are worth every thoughtful little gesture.",
+  "Sending you a thousand virtual flowers.",
+  "I hope your heart always feels appreciated.",
+  "Even on quiet nights, you are deeply cherished.",
+  "Your kindness leaves a soft glow everywhere you go.",
+  "If stars could talk, they'd brag about how bright you shine.",
+  "Take a deep breath—you're doing amazing, princess.",
+  "You deserve soft mornings, warm tea, and peaceful nights.",
+  "Just thinking about your smile makes everything feel lighter.",
+  "You are effortlessly one of a kind, Sabuu.",
+  "May every little wish you whisper find its way home to you.",
+  "No matter how busy life gets, you're always worth the extra effort.",
+  "You carry a magic that no ordinary day could ever dim.",
+  "Here is a tiny pause button for whenever the world feels too loud.",
+  "You deserve to be celebrated even when there's no special occasion.",
+  "Your laughter is easily one of the prettiest sounds in the world.",
+  "I hope tonight wraps you in comfort like a warm blanket.",
+  "Never forget how rare and genuine your heart is.",
+  "You turn simple moments into stories worth remembering.",
+  "If happiness were a season, it would feel just like talking to you.",
+  "Sending a little starlight straight to your window tonight.",
+  "You deserve someone who notices all the little details about you.",
+  "May your path always be lined with blooming lotuses and gentle skies.",
+  "You are proof that the sweetest things in life aren't things at all.",
+  "Whenever you feel tired, remember someone is quietly rooting for you.",
+  "Your presence alone makes any place feel a little warmer.",
+  "Here's a virtual forehead kiss for the girl who deserves the world.",
+  "You don't even have to try to be extraordinary—you just are.",
+  "May tomorrow greet you with good news and a reason to grin.",
+  "You are the prettiest chapter in this whole little universe.",
+  "Keep shining softly, Sabuu—the night sky loves your company.",
+  "Every single star here was placed just to see you smile.",
+  "And note #50: Missing you a little extra tonight, always. ❤️"
+];
+
+const LOTUS_WISHES = [
+  { title: "Pink Lotus of Dreams", msg: "May all your beautiful wishes find their way to you." },
+  { title: "White Lotus of Joy", msg: "May you always find happiness in little things." },
+  { title: "Moonlit Lotus of Journeys", msg: "May your future be filled with beautiful adventures." },
+  { title: "Golden Lotus of Magic", msg: "May your smile never lose its magic." },
+  { title: "Starlight Lotus of Peace", msg: "May your heart always feel safe, calm, and deeply cherished." },
+  { title: "Dawn Lotus of Wonder", msg: "May every new morning bring you gentle surprises and warmth." }
+];
+
+/* ==========================================================================
+   2. PROCEDURAL WEB AUDIO ENGINE (Romantic Piano + Soft Chimes)
+   ========================================================================== */
+class RomanticAudioEngine {
+  constructor() {
+    this.ctx = null;
+    this.masterGain = null;
+    this.timer = null;
+    this.step = 0;
+    // Dreamy Fmaj7 -> Cmaj7 -> Dm7 -> Bbmaj7 arpeggio frequencies (Hz)
+    this.chords = [
+      [174.61, 220.00, 261.63, 329.63, 349.23, 440.00], // Fmaj7
+      [130.81, 196.00, 246.94, 261.63, 329.63, 392.00], // Cmaj7
+      [146.83, 220.00, 261.63, 293.66, 349.23, 440.00], // Dm7
+      [116.54, 174.61, 220.00, 261.63, 293.66, 349.23]  // Bbmaj7
+    ];
+  }
+
+  init() {
+    if (!this.ctx) {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      this.ctx = new AudioCtx();
+      this.masterGain = this.ctx.createGain();
+      this.masterGain.gain.value = state.volume * 0.32;
+      this.masterGain.connect(this.ctx.destination);
+    }
+    if (this.ctx.state === 'suspended') {
+      this.ctx.resume();
+    }
+  }
+
+  setVolume(val) {
+    state.volume = val;
+    if (this.masterGain && this.ctx) {
+      this.masterGain.gain.setTargetAtTime(val * 0.32, this.ctx.currentTime, 0.08);
+    }
+  }
+
+  playPianoNote(freq, duration = 2.6, gainScale = 1.0) {
+    if (!this.ctx || !state.musicPlaying) return;
+    const now = this.ctx.currentTime;
+    const osc1 = this.ctx.createOscillator();
+    const osc2 = this.ctx.createOscillator();
+    const noteGain = this.ctx.createGain();
+    const filter = this.ctx.createBiquadFilter();
+
+    osc1.type = 'sine';
+    osc2.type = 'triangle';
+    osc1.frequency.setValueAtTime(freq, now);
+    osc2.frequency.setValueAtTime(freq * 2, now);
+
+    filter.type = 'lowpass';
+    filter.frequency.setValueAtTime(1100, now);
+
+    const emotionFactor = state.currentChapter >= 9 ? 0.72 : 1.0;
+    const peak = 0.16 * gainScale * emotionFactor;
+
+    noteGain.gain.setValueAtTime(0.0001, now);
+    noteGain.gain.linearRampToValueAtTime(peak, now + 0.09);
+    noteGain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+    osc1.connect(filter);
+    osc2.connect(filter);
+    filter.connect(noteGain);
+    noteGain.connect(this.masterGain);
+
+    osc1.start(now);
+    osc2.start(now);
+    osc1.stop(now + duration + 0.05);
+    osc2.stop(now + duration + 0.05);
+  }
+
+  playSparkleChime(freq = 880) {
+    this.init();
+    const now = this.ctx.currentTime;
+    const osc = this.ctx.createOscillator();
+    const g = this.ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(freq, now);
+    osc.frequency.exponentialRampToValueAtTime(freq * 1.5, now + 0.35);
+    g.gain.setValueAtTime(0.08 * state.volume, now);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + 0.65);
+    osc.connect(g);
+    g.connect(this.ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.7);
+  }
+
+  start() {
+    this.init();
+    if (this.timer) return;
+    state.musicPlaying = true;
+    document.getElementById('music-toggle').textContent = '🎵 On';
+    this.timer = setInterval(() => {
+      if (!state.musicPlaying || state.paused) return;
+      const chordIdx = Math.floor(this.step / 6) % this.chords.length;
+      const noteIdx = this.step % 6;
+      const freq = this.chords[chordIdx][noteIdx];
+      this.playPianoNote(freq, 2.8, noteIdx === 0 ? 1.2 : 0.85);
+      this.step++;
+    }, 680);
+  }
+
+  stop() {
+    state.musicPlaying = false;
+    document.getElementById('music-toggle').textContent = '🎵 Off';
+  }
+}
+
+const audioEngine = new RomanticAudioEngine();
+
+/* ==========================================================================
+   3. THREE.JS 3D UNIVERSE (Stars, Crescent Moon, Fireflies & 3D Lotuses)
+   ========================================================================== */
+let scene, camera, renderer, starField, moonGroup, fireflyPoints, shootingStar;
+const lotusMeshes = [];
+
+function initThreeWorld() {
+  const canvas = document.getElementById('three-canvas');
+  scene = new THREE.Scene();
+  scene.fog = new THREE.FogExp2(0x09071a, 0.0022);
+
+  camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
+  camera.position.set(0, 6, 34);
+
+  renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+  // Lighting
+  const ambient = new THREE.AmbientLight(0xffd6e8, 0.85);
+  scene.add(ambient);
+  const moonLight = new THREE.PointLight(0xfff1c1, 1.8, 120);
+  moonLight.position.set(14, 22, -18);
+  scene.add(moonLight);
+
+  // Starfield (2,600 twinkling stars)
+  const starGeo = new THREE.BufferGeometry();
+  const starCount = 2600;
+  const starPos = new Float32Array(starCount * 3);
+  const starColors = new Float32Array(starCount * 3);
+  const palette = [
+    new THREE.Color(0xffffff),
+    new THREE.Color(0xffd1e3),
+    new THREE.Color(0xbde0fe),
+    new THREE.Color(0xf6d365)
+  ];
+  for (let i = 0; i < starCount; i++) {
+    starPos[i * 3] = (Math.random() - 0.5) * 240;
+    starPos[i * 3 + 1] = Math.random() * 140 - 20;
+    starPos[i * 3 + 2] = (Math.random() - 0.5) * 240 - 30;
+    const c = palette[i % palette.length];
+    starColors[i * 3] = c.r;
+    starColors[i * 3 + 1] = c.g;
+    starColors[i * 3 + 2] = c.b;
+  }
+  starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
+  starGeo.setAttribute('color', new THREE.BufferAttribute(starColors, 3));
+  const starMat = new THREE.PointsMaterial({
+    size: 0.72,
+    vertexColors: true,
+    transparent: true,
+    opacity: 0.92
+  });
+  starField = new THREE.Points(starGeo, starMat);
+  scene.add(starField);
+
+  // Glowing Crescent Moon
+  moonGroup = new THREE.Group();
+  const mainMoon = new THREE.Mesh(
+    new THREE.SphereGeometry(4.2, 32, 32),
+    new THREE.MeshBasicMaterial({ color: 0xfff5cc })
+  );
+  const shadowSphere = new THREE.Mesh(
+    new THREE.SphereGeometry(3.85, 32, 32),
+    new THREE.MeshBasicMaterial({ color: 0x09071a })
+  );
+  shadowSphere.position.set(1.65, 1.15, 1.1);
+  moonGroup.add(mainMoon);
+  moonGroup.add(shadowSphere);
+  moonGroup.position.set(11, 16, -24);
+  scene.add(moonGroup);
+
+  // Golden Fireflies & Floating Particles
+  const ffGeo = new THREE.BufferGeometry();
+  const ffCount = 260;
+  const ffPos = new Float32Array(ffCount * 3);
+  for (let i = 0; i < ffCount; i++) {
+    ffPos[i * 3] = (Math.random() - 0.5) * 70;
+    ffPos[i * 3 + 1] = Math.random() * 28 - 8;
+    ffPos[i * 3 + 2] = (Math.random() - 0.5) * 55;
+  }
+  ffGeo.setAttribute('position', new THREE.BufferAttribute(ffPos, 3));
+  const ffMat = new THREE.PointsMaterial({
+    color: 0xf6d365,
+    size: 0.52,
+    transparent: true,
+    opacity: 0.85
+  });
+  fireflyPoints = new THREE.Points(ffGeo, ffMat);
+  scene.add(fireflyPoints);
+
+  // Shooting Star Mesh
+  const shootGeo = new THREE.CylinderGeometry(0.03, 0.22, 6, 8);
+  shootGeo.rotateZ(Math.PI / 3);
+  const shootMat = new THREE.MeshBasicMaterial({ color: 0xfffbe6, transparent: true, opacity: 0 });
+  shootingStar = new THREE.Mesh(shootGeo, shootMat);
+  shootingStar.position.set(-35, 26, -20);
+  scene.add(shootingStar);
+
+  // 3D Stylized Lotus Flowers (for Garden & Pond chapters)
+  create3DLotusGarden();
+
+  window.addEventListener('resize', () => {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+  });
+}
+
+function create3DLotusGarden() {
+  const colors = [0xff8fb8, 0xffd1e3, 0xfff9fb, 0xe0c3fc];
+  for (let i = 0; i < 14; i++) {
+    const lotus = new THREE.Group();
+    const petalColor = colors[i % colors.length];
+    const petalMat = new THREE.MeshStandardMaterial({
+      color: petalColor,
+      emissive: petalColor,
+      emissiveIntensity: 0.25,
+      roughness: 0.35
+    });
+    for (let p = 0; p < 8; p++) {
+      const petalGeo = new THREE.ConeGeometry(0.65, 1.9, 6);
+      const petal = new THREE.Mesh(petalGeo, petalMat);
+      const angle = (p / 8) * Math.PI * 2;
+      petal.position.set(Math.cos(angle) * 0.65, 0.4, Math.sin(angle) * 0.65);
+      petal.rotation.z = -Math.cos(angle) * 0.65;
+      petal.rotation.x = Math.sin(angle) * 0.65;
+      lotus.add(petal);
+    }
+    lotus.position.set((Math.random() - 0.5) * 42, -7.5 + Math.random() * 1.5, -6 - Math.random() * 24);
+    lotus.userData = { phase: Math.random() * Math.PI * 2, baseScale: 0.8 + Math.random() * 0.5 };
+    lotus.scale.setScalar(0.01); // hidden until Chapter 2+
+    scene.add(lotus);
+    lotusMeshes.push(lotus);
+  }
+}
+
+let shootProgress = -1;
+function triggerShootingStar() {
+  shootProgress = 0;
+  shootingStar.position.set(-32, 24, -18);
+  shootingStar.material.opacity = 0.95;
+}
+
+/* ==========================================================================
+   4. 2D FALLING PETALS, HEARTS & BUTTERFLIES CANVAS
+   ========================================================================== */
+const petalCanvas = document.getElementById('petal-canvas');
+const pCtx = petalCanvas.getContext('2d');
+let petals = [];
+
+function initPetals() {
+  petalCanvas.width = window.innerWidth;
+  petalCanvas.height = window.innerHeight;
+  petals = Array.from({ length: 34 }, () => createPetal());
+  window.addEventListener('resize', () => {
+    petalCanvas.width = window.innerWidth;
+    petalCanvas.height = window.innerHeight;
+  });
+}
+
+function createPetal() {
+  const types = ['🌸', '🪷', '💖', '🦋', '✨'];
+  return {
+    x: Math.random() * window.innerWidth,
+    y: Math.random() * window.innerHeight - window.innerHeight,
+    size: 13 + Math.random() * 12,
+    speedY: 0.55 + Math.random() * 1.15,
+    sway: Math.random() * Math.PI * 2,
+    swaySpeed: 0.015 + Math.random() * 0.02,
+    glyph: types[Math.floor(Math.random() * types.length)],
+    alpha: 0.45 + Math.random() * 0.45
+  };
+}
+
+function renderAnimationLoop(time) {
+  requestAnimationFrame(renderAnimationLoop);
+  if (state.paused) return;
+
+  const t = time * 0.001;
+  if (starField) {
+    starField.rotation.y = t * 0.025;
+  }
+  if (fireflyPoints) {
+    fireflyPoints.position.y = Math.sin(t * 0.9) * 0.8;
+    fireflyPoints.rotation.y = -t * 0.04;
+  }
+
+  // Shooting star movement
+  if (shootProgress >= 0) {
+    shootProgress += 0.025;
+    shootingStar.position.x += 1.65;
+    shootingStar.position.y -= 0.72;
+    shootingStar.material.opacity = Math.max(0, 1 - shootProgress);
+    if (shootProgress >= 1) shootProgress = -1;
+  }
+
+  // Gentle breeze sway for 3D lotuses
+  const targetLotusFactor = state.currentChapter >= 1 ? 1 : 0.001;
+  lotusMeshes.forEach((lotus) => {
+    const targetScale = lotus.userData.baseScale * targetLotusFactor;
+    lotus.scale.lerp(new THREE.Vector3(targetScale, targetScale, targetScale), 0.05);
+    lotus.rotation.z = Math.sin(t * 1.4 + lotus.userData.phase) * 0.09;
+    lotus.rotation.y += 0.004;
+  });
+
+  renderer.render(scene, camera);
+
+  // 2D Petals & Butterflies
+  pCtx.clearRect(0, 0, petalCanvas.width, petalCanvas.height);
+  const densityLimit = state.currentChapter === 11 ? petals.length : 18;
+  for (let i = 0; i < densityLimit; i++) {
+    const p = petals[i];
+    p.y += p.speedY;
+    p.sway += p.swaySpeed;
+    p.x += Math.sin(p.sway) * 0.75;
+    if (p.y > petalCanvas.height + 24) {
+      p.y = -24;
+      p.x = Math.random() * petalCanvas.width;
+    }
+    pCtx.globalAlpha = p.alpha;
+    pCtx.font = `${p.size}px serif`;
+    pCtx.fillText(p.glyph, p.x, p.y);
+  }
+}
+
+/* ==========================================================================
+   5. CHAPTER NAVIGATION & INTERACTIVE EXPERIENCES
+   ========================================================================== */
+const chapters = Array.from(document.querySelectorAll('.chapter'));
+
+function buildChapterDrawer() {
+  const drawer = document.getElementById('chapter-drawer');
+  drawer.innerHTML = '';
+  chapters.forEach((ch, idx) => {
+    const btn = document.createElement('button');
+    btn.className = 'drawer-item' + (idx === 0 ? ' active' : '');
+    btn.textContent = ch.dataset.title;
+    btn.onclick = () => {
+      goToChapter(idx);
+      drawer.classList.remove('open');
+    };
+    drawer.appendChild(btn);
+  });
+}
+
+function goToChapter(index) {
+  if (index < 0 || index >= chapters.length) return;
+  chapters.forEach((ch, idx) => {
+    ch.classList.toggle('active', idx === index);
+    if (idx === index) ch.scrollTop = 0;
+  });
+  state.currentChapter = index;
+
+  // Update HUD & Drawer
+  document.getElementById('hud-chapter-label').textContent = chapters[index].dataset.title;
+  document.getElementById('nav-progress').textContent = `${index + 1} / ${chapters.length}`;
+  document.getElementById('prev-ch-btn').disabled = index === 0;
+  document.getElementById('next-ch-btn').disabled = index === chapters.length - 1;
+
+  document.querySelectorAll('.drawer-item').forEach((item, idx) => {
+    item.classList.toggle('active', idx === index);
+  });
+
+  // Scene-specific atmospheric shifts
+  if (index === 0) {
+    scene.fog.color.setHex(0x09071a);
+  } else if (index === 1 || index === 5) {
+    scene.fog.color.setHex(0x160d2c);
+  } else if (index === 7 || index === 12) {
+    scene.fog.color.setHex(0x28122b);
+  } else if (index === 10) {
+    scene.fog.color.setHex(0x241335);
+    revealDreamPhrases();
+  }
+
+  audioEngine.playSparkleChime(660 + index * 35);
+}
+
+/* Chapter 1 Sequential Reveal */
+function runChapter1Intro() {
+  setTimeout(() => document.getElementById('ch1-name').classList.add('revealed'), 450);
+  setTimeout(() => document.getElementById('ch1-line1').classList.add('revealed'), 1450);
+  setTimeout(() => document.getElementById('ch1-line2').classList.add('revealed'), 2450);
+  setTimeout(() => document.getElementById('open-world-btn').classList.add('revealed'), 3400);
+  setTimeout(triggerShootingStar, 2200);
+}
+
+/* Chapter 2 Garden Interactions */
+function initChapter2() {
+  document.querySelectorAll('.flower-chip').forEach((chip) => {
+    chip.addEventListener('click', () => {
+      chip.classList.toggle('bloomed');
+      audioEngine.playSparkleChime(780);
+      lotusMeshes.forEach((m) => {
+        m.userData.baseScale = Math.min(1.65, m.userData.baseScale + 0.08);
+      });
+    });
+  });
+
+  document.getElementById('interactive-bouquet').addEventListener('click', () => {
+    audioEngine.playSparkleChime(920);
+    const rev = document.getElementById('bouquet-reveal');
+    rev.innerHTML = `"A little garden for the girl who deserves a thousand flowers." 🌷💖`;
+  });
+}
+
+/* Chapter 5 Magic Jar of 50 Notes */
+function initChapter5() {
+  const jarBody = document.getElementById('jar-scrolls');
+  for (let i = 0; i < 50; i++) {
+    const scroll = document.createElement('div');
+    scroll.className = 'mini-scroll ' + (i % 2 === 0 ? 'pink' : 'white');
+    scroll.style.transform = `rotate(${(Math.random() - 0.5) * 32}deg)`;
+    jarBody.appendChild(scroll);
+  }
+
+  document.getElementById('magic-jar').addEventListener('click', () => {
+    audioEngine.playSparkleChime(840);
+    // Pick an unopened note first if available
+    const remaining = [];
+    for (let i = 0; i < FIFTY_NOTES.length; i++) {
+      if (!state.openedNotes.has(i)) remaining.push(i);
+    }
+    const chosenIdx = remaining.length > 0
+      ? remaining[Math.floor(Math.random() * remaining.length)]
+      : Math.floor(Math.random() * FIFTY_NOTES.length);
+
+    state.openedNotes.add(chosenIdx);
+    document.getElementById('notes-opened-count').textContent = state.openedNotes.size;
+
+    const area = document.getElementById('note-display-area');
+    area.innerHTML = `
+      <div class="unfolded-note">
+        <div style="font-size:0.72rem; letter-spacing:0.16em; color:#b85d82; font-weight:600;">
+          LITTLE NOTE #${chosenIdx + 1} OF 50 💌
+        </div>
+        <p style="font-family:var(--font-serif); font-size:1.25rem; font-style:italic; text-align:center;">
+          "${FIFTY_NOTES[chosenIdx]}"
+        </p>
+      </div>
+    `;
+  });
+}
+
+/* Chapter 6 Lotus Pond */
+function initChapter6() {
+  const grid = document.getElementById('lotus-pond-grid');
+  LOTUS_WISHES.forEach((item, idx) => {
+    const card = document.createElement('div');
+    card.className = 'lotus-card';
+    card.innerHTML = `
+      <span class="lotus-icon">${idx % 2 === 0 ? '🪷' : '🤍'}</span>
+      <div style="font-size:0.78rem; color:var(--gold); font-weight:600;">${item.title}</div>
+      <div class="lotus-msg" style="font-family:var(--font-serif); font-size:0.98rem; margin-top:6px; color:var(--pink);">
+        Tap to open lotus ✨
+      </div>
+    `;
+    card.addEventListener('click', () => {
+      card.classList.add('opened');
+      card.querySelector('.lotus-msg').textContent = `"${item.msg}"`;
+      card.querySelector('.lotus-msg').style.color = '#fff9fb';
+      audioEngine.playSparkleChime(740 + idx * 45);
+    });
+    grid.appendChild(card);
+  });
+}
+
+/* Chapter 7 Wishing Star */
+function initChapter7() {
+  document.getElementById('sabuu-wish-star').addEventListener('click', function () {
+    this.classList.add('wished');
+    triggerShootingStar();
+    audioEngine.playSparkleChime(1040);
+    document.getElementById('constellation-svg').classList.add('visible');
+    document.getElementById('wish-after-msg').style.display = 'block';
+  });
+}
+
+/* Chapter 8 Teddy Bear */
+function initChapter8() {
+  document.getElementById('room-teddy-btn').addEventListener('click', () => {
+    audioEngine.playSparkleChime(880);
+    document.getElementById('teddy-heart-note').classList.add('open');
+  });
+}
+
+/* Chapter 9 Secret Gift Room */
+function openGift(giftNum) {
+  audioEngine.playSparkleChime(900);
+  let html = '';
+  if (giftNum === 1) {
+    html = `
+      <div style="font-size:4.2rem; margin-bottom:10px; animation:floatGentle 2.5s infinite;">🪷💐🪷</div>
+      <h3 class="script-title" style="font-size:2.4rem;">Pink Lotus Bouquet</h3>
+      <p class="poetic-text">
+        "A blooming bouquet of pink lotuses that never fade—just like how special you are to me."
+      </p>
+    `;
+  } else if (giftNum === 2) {
+    html = `
+      <div style="font-size:4.2rem; margin-bottom:10px; animation:pulseStar 2s infinite;">🫙✨🌟</div>
+      <h3 class="script-title" style="font-size:2.4rem;">Bottle of Glowing Stars</h3>
+      <p class="poetic-text">
+        "Every glowing star inside this bottle carries one silent wish for your happiness, Sabuu."
+      </p>
+    `;
+  } else if (giftNum === 3) {
+    const p1 = state.photos[1] ? `<img src="${state.photos[1]}" style="width:100%; border-radius:10px; margin-bottom:8px;">` : '';
+    const p2 = state.photos[2] ? `<img src="${state.photos[2]}" style="width:100%; border-radius:10px; margin-bottom:8px;">` : '';
+    const p3 = state.photos[3] ? `<img src="${state.photos[3]}" style="width:100%; border-radius:10px; margin-bottom:8px;">` : '';
+    const fallback = (!p1 && !p2 && !p3)
+      ? `<p style="font-size:0.85rem; color:var(--pink); margin-top:8px;">(Attach Sabuu's 3 photos in '📸 Sabuu's Media' to display them inside this scrapbook!)</p>`
+      : '';
+    html = `
+      <div style="font-size:2.6rem; margin-bottom:6px;">📖💖</div>
+      <h3 class="script-title" style="font-size:2.3rem;">Sabuu's Little Scrapbook</h3>
+      ${p1}${p2}${p3}${fallback}
+      <p class="poetic-text" style="margin-top:8px;">"Three snapshots of my favourite person."</p>
+    `;
+  } else if (giftNum === 4) {
+    html = `
+      <div style="font-size:3.5rem; margin-bottom:8px;">✉️❤️</div>
+      <h3 class="script-title" style="font-size:2.3rem;">Secret Handwritten Note</h3>
+      <p class="poetic-text" style="font-style:italic;">
+        "No matter where you are or how late the night gets, remember there is someone who genuinely adores your smile and wishes you the sweetest peace. Always yours, Sabuu."
+      </p>
+    `;
+  }
+  openModal(html);
+}
+
+/* Chapter 10 Midnight Letter */
+function initChapter10() {
+  document.getElementById('open-letter-btn').addEventListener('click', function () {
+    audioEngine.playSparkleChime(760);
+    document.getElementById('midnight-letter-paper').classList.add('open');
+    this.textContent = 'LETTER OPENED ❤️';
+  });
+}
+
+/* Chapter 11 Future Dream Phrases */
+function revealDreamPhrases() {
+  const lines = document.querySelectorAll('#dream-phrases-list .dream-line');
+  lines.forEach((line, i) => {
+    line.classList.remove('shown');
+    setTimeout(() => line.classList.add('shown'), 450 * (i + 1));
+  });
+}
+
+/* Secret Final Scene: Hug & Goodnight Kiss */
+function initSecretScene() {
+  document.getElementById('btn-warm-hug').addEventListener('click', () => {
+    audioEngine.playSparkleChime(860);
+    const teddy = document.getElementById('final-hug-teddy');
+    teddy.classList.add('hugging');
+    setTimeout(() => teddy.classList.remove('hugging'), 1600);
+    document.getElementById('hug-message-box').style.display = 'block';
+    state.hugClicked = true;
+    checkVeryLastScreen();
+  });
+
+  document.getElementById('btn-goodnight-kiss').addEventListener('click', () => {
+    audioEngine.playSparkleChime(980);
+    const overlay = document.getElementById('kiss-overlay');
+    overlay.classList.remove('active');
+    void overlay.offsetWidth;
+    overlay.classList.add('active');
+    setTimeout(() => overlay.classList.remove('active'), 2300);
+    document.getElementById('kiss-message-box').style.display = 'block';
+    state.kissClicked = true;
+    checkVeryLastScreen();
+  });
+}
+
+function checkVeryLastScreen() {
+  if (state.hugClicked && state.kissClicked) {
+    const last = document.getElementById('very-last-screen');
+    last.style.display = 'block';
+    last.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+}
+
+/* ==========================================================================
+   6. EXACT MEDIA UPLOADER, VIDEO CONTROLS & LIGHTBOX
+   ========================================================================== */
+function openMediaManagerModal() {
+  const html = `
+    <h3 class="script-title" style="font-size:2.2rem;">Sabuu's Photos &amp; Videos</h3>
+    <p style="font-size:0.8rem; color:var(--pink); margin-bottom:10px;">
+      Select Sabuu's 3 exact photos and 3 original videos from your device. Original quality and aspect ratios are preserved untouched.
+    </p>
+    <div class="upload-grid">
+      <div class="upload-row">
+        <span>📸 Photo 1: ${state.photos[1] ? '✅ Loaded' : 'Waiting'}</span>
+        <label for="input-photo-1">Choose Photo 1</label>
+      </div>
+      <div class="upload-row">
+        <span>📸 Photo 2: ${state.photos[2] ? '✅ Loaded' : 'Waiting'}</span>
+        <label for="input-photo-2">Choose Photo 2</label>
+      </div>
+      <div class="upload-row">
+        <span>📸 Photo 3: ${state.photos[3] ? '✅ Loaded' : 'Waiting'}</span>
+        <label for="input-photo-3">Choose Photo 3</label>
+      </div>
+      <div class="upload-row">
+        <span>🎬 Video 1: ${state.videos[1] ? '✅ Loaded' : 'Waiting'}</span>
+        <label for="input-video-1">Choose Video 1</label>
+      </div>
+      <div class="upload-row">
+        <span>🎬 Video 2: ${state.videos[2] ? '✅ Loaded' : 'Waiting'}</span>
+        <label for="input-video-2">Choose Video 2</label>
+      </div>
+      <div class="upload-row">
+        <span>🎬 Video 3: ${state.videos[3] ? '✅ Loaded' : 'Waiting'}</span>
+        <label for="input-video-3">Choose Video 3</label>
+      </div>
+    </div>
+  `;
+  openModal(html);
+}
+
+function loadUserPhoto(slot, input) {
+  if (!input.files || !input.files[0]) return;
+  const url = URL.createObjectURL(input.files[0]);
+  state.photos[slot] = url;
+  const container = document.getElementById(`photo-slot-${slot}`);
+  container.innerHTML = `<img src="${url}" alt="Sabuu Memory ${slot}" />`;
+  if (document.getElementById('universal-modal').classList.contains('open')) {
+    openMediaManagerModal();
+  }
+}
+
+function handlePhotoSlotClick(slot) {
+  if (!state.photos[slot]) {
+    document.getElementById(`input-photo-${slot}`).click();
+  } else {
+    openModal(`
+      <img src="${state.photos[slot]}" style="width:100%; max-height:76vh; object-fit:contain; border-radius:14px;" alt="Sabuu Fullscreen Photo" />
+    `);
+  }
+}
+
+function loadUserVideo(slot, input) {
+  if (!input.files || !input.files[0]) return;
+  const url = URL.createObjectURL(input.files[0]);
+  state.videos[slot] = url;
+  const container = document.getElementById(`video-slot-${slot}`);
+  container.innerHTML = `<video id="sabuu-vid-${slot}" src="${url}" playsinline preload="metadata" controls></video>`;
+  document.getElementById(`vid-ctrl-${slot}`).style.display = 'flex';
+  if (document.getElementById('universal-modal').classList.contains('open')) {
+    openMediaManagerModal();
+  }
+}
+
+function handleVideoSlotClick(slot) {
+  if (!state.videos[slot]) {
+    document.getElementById(`input-video-${slot}`).click();
+  }
+}
+
+function togglePlayVid(slot) {
+  const v = document.getElementById(`sabuu-vid-${slot}`);
+  if (!v) return;
+  if (v.paused) {
+    audioEngine.stop(); // Pause background piano while Sabuu's video plays
+    v.play();
+  } else {
+    v.pause();
+  }
+}
+
+function toggleMuteVid(slot) {
+  const v = document.getElementById(`sabuu-vid-${slot}`);
+  if (v) v.muted = !v.muted;
+}
+
+function fullscreenVid(slot) {
+  const v = document.getElementById(`sabuu-vid-${slot}`);
+  if (!v) return;
+  if (v.requestFullscreen) v.requestFullscreen();
+  else if (v.webkitEnterFullscreen) v.webkitEnterFullscreen();
+}
+
+function openModal(innerHTML) {
+  document.getElementById('modal-inner').innerHTML = innerHTML;
+  document.getElementById('universal-modal').classList.add('open');
+}
+
+function closeModal() {
+  document.getElementById('universal-modal').classList.remove('open');
+}
+
+function replayUniverse() {
+  state.hugClicked = false;
+  state.kissClicked = false;
+  document.getElementById('hug-message-box').style.display = 'none';
+  document.getElementById('kiss-message-box').style.display = 'none';
+  document.getElementById('very-last-screen').style.display = 'none';
+  goToChapter(0);
+}
+
+/* ==========================================================================
+   7. BOOTSTRAP EVERYTHING
+   ========================================================================== */
+window.addEventListener('DOMContentLoaded', () => {
+  initThreeWorld();
+  initPetals();
+  buildChapterDrawer();
+  initChapter2();
+  initChapter5();
+  initChapter6();
+  initChapter7();
+  initChapter8();
+  initChapter10();
+  initSecretScene();
+
+  // HUD & Navigation Events
+  document.getElementById('open-world-btn').addEventListener('click', () => {
+    audioEngine.start();
+    triggerShootingStar();
+    goToChapter(1);
+  });
+
+  document.getElementById('prev-ch-btn').addEventListener('click', () => goToChapter(state.currentChapter - 1));
+  document.getElementById('next-ch-btn').addEventListener('click', () => goToChapter(state.currentChapter + 1));
+
+  document.getElementById('drawer-toggle').addEventListener('click', () => {
+    document.getElementById('chapter-drawer').classList.toggle('open');
+  });
+
+  document.getElementById('media-modal-btn').addEventListener('click', openMediaManagerModal);
+
+  document.getElementById('music-toggle').addEventListener('click', () => {
+    if (state.musicPlaying) audioEngine.stop();
+    else audioEngine.start();
+  });
+
+  document.getElementById('vol-control').addEventListener('input', (e) => {
+    audioEngine.setVolume(parseFloat(e.target.value));
+  });
+
+  document.getElementById('pause-btn').addEventListener('click', function () {
+    state.paused = !state.paused;
+    this.textContent = state.paused ? '▶' : '⏸';
+  });
+
+  document.getElementById('universal-modal').addEventListener('click', (e) => {
+    if (e.target.id === 'universal-modal') closeModal();
+  });
+
+  // Hide Loader & Start Magic
+  setTimeout(() => {
+    document.getElementById('loader').classList.add('hidden');
+    runChapter1Intro();
+  }, 1100);
+
+  requestAnimationFrame(renderAnimationLoop);
+});
+</script>
+</body>
+</html>
 
